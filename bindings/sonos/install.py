@@ -20,7 +20,7 @@ def run(client) -> None:
         print(f"  Inbox: {uid} — {label}")
         # The discovery result's UID contains the device identity. Approve it to obtain
         # the canonical Thing and channels; existing users can keep the Inbox untouched.
-        if uid and input(f"  Dieses Sonos-Gerät hinzufügen ({label})? [j/N] ").strip().lower() in {"j", "ja", "y", "yes"}:
+        if uid and input(f"  Add this Sonos device ({label})? [y/N] ").strip().lower() in {"y", "yes"}:
             inbox.approveDiscoveryResult(uid, label)
             found_uids.append(uid)
             declarations.append(f"// {uid} — Sonos Thing mit UDN aus Inbox (vor Deployment kontrollieren).")
@@ -28,19 +28,19 @@ def run(client) -> None:
     sonos_things = [thing for thing in existing if thing.get("UID", thing.get("uid", "")).startswith("sonos:")]
     thing_uids = [t.get("UID", t.get("uid")) for t in sonos_things if t.get("UID", t.get("uid"))]
     if thing_uids:
-        print("\nChannels der hinzugefügten Sonos Things:")
+        print("\nChannels of added Sonos Things:")
         inspect_configured_things(things_api, thing_uids)
     if not declarations:
-        declarations = ["// Beispiel: Thing sonos:PLAY1:living [udn=\"RINCON_...\", refresh=60]"]
+        declarations = ["// Example: Thing sonos:PLAY1:living [udn=\"RINCON_...\", refresh=60]"]
     item_specs = [
-        {"type": "Player", "name": "Sonos_Controller", "label": "Sonos Steuerung", "icon": "player", "group": "Sonos", "channel": "sonos:PLAY1:living:control"},
-        {"type": "Dimmer", "name": "Sonos_Volume", "label": "Sonos Lautstärke [%d %%]", "icon": "soundvolume", "group": "Sonos", "channel": "sonos:PLAY1:living:volume"},
-        {"type": "Switch", "name": "Sonos_Mute", "label": "Sonos Stumm", "icon": "soundvolume_mute", "group": "Sonos", "channel": "sonos:PLAY1:living:mute"},
+        {"type": "Player", "name": "Sonos_Controller", "label": "Sonos control", "icon": "player", "group": "Sonos", "channel": "sonos:PLAY1:living:control"},
+        {"type": "Dimmer", "name": "Sonos_Volume", "label": "Sonos volume [%d %%]", "icon": "soundvolume", "group": "Sonos", "channel": "sonos:PLAY1:living:volume"},
+        {"type": "Switch", "name": "Sonos_Mute", "label": "Sonos mute", "icon": "soundvolume_mute", "group": "Sonos", "channel": "sonos:PLAY1:living:mute"},
     ]
-    output = generate_files(BINDING, declarations, item_specs, [{"type": "Selection", "item": "Sonos_Controller", "label": "Wiedergabe"}, {"type": "Slider", "item": "Sonos_Volume", "label": "Lautstärke"}, {"type": "Switch", "item": "Sonos_Mute", "label": "Stumm"}])
-    print(f"\n[OK] Beispiel-Dateien erstellt: {output}")
+    output = generate_files(BINDING, declarations, item_specs, [{"type": "Selection", "item": "Sonos_Controller", "label": "Playback"}, {"type": "Slider", "item": "Sonos_Volume", "label": "Volume"}, {"type": "Switch", "item": "Sonos_Mute", "label": "Mute"}])
+    print(f"\n[OK] Example files created: {output}")
     results = run_checks(client, thing_uids, [item["name"] for item in item_specs])
-    print(f"Bericht: {save_report(BINDING, results)}")
+    print(f"Report: {save_report(BINDING, results)}")
 
 
 if __name__ == "__main__":

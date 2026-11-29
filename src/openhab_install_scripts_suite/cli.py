@@ -28,6 +28,6 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"[FEHLER] {exc}", file=sys.stderr)
+        print(f"[ERROR] {exc}", file=sys.stderr)
         raise SystemExit(1)
 

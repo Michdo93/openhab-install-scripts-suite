@@ -1,18 +1,17 @@
-# Binding-Beispiele beitragen
+# Contributing binding examples
 
-Jedes Binding erhält einen eigenen Ordner `bindings/<id>/` und ein eigenständiges `install.py`. Gemeinsame Authentifizierung, Dateierzeugung und Prüfbericht gehören nach `src/openhab_install_scripts_suite/`, damit Contributor sie wiederverwenden können.
+Give each binding its own `bindings/<id>/` directory and standalone `install.py`. Put shared authentication, file generation, and verification reporting in `src/openhab_install_scripts_suite/` so contributors can reuse them.
 
-## Ablauf dokumentieren
+## Document the workflow
 
-1. Add-on-ID prüfen und Installation idempotent überspringen, falls installiert.
-2. Discovery für genau dieses Binding starten, sofern es einen Scan unterstützt. Danach die Inbox auf Ergebnisse dieses Bindings begrenzen.
-3. Manuelle Schritte und nicht unterstützte Discovery ausdrücklich ausgeben.
-4. Erst nach einer Bestätigung Inbox-Einträge übernehmen.
-5. Thing-Konfiguration und Channels eines echten Things auslesen. Channel UIDs nicht aus Beispielen als universell gültig annehmen.
-6. `<binding>.things`, `<binding>.items` und `<binding>.sitemap` mit den Jinja-Vorlagen erzeugen. Unbekannte geräteabhängige Werte klar als Platzhalter kennzeichnen.
-7. Mit `openhab-test-suite` mindestens die Existenz/Erreichbarkeit der erwarteten Things und Items prüfen. Rules nur prüfen, wenn das Beispiel sie anlegt. Befehle an Aktoren benötigen eine separate bewusste Freigabe.
+1. Verify the add-on ID and skip installation idempotently if it is already installed.
+2. Start discovery for this binding if it supports scanning. Then limit Inbox results to this binding.
+3. Clearly report manual steps and unsupported discovery.
+4. Approve Inbox entries only after confirmation.
+5. Read the Thing configuration and channels from a real Thing. Do not assume example channel UIDs are universally valid.
+6. Generate `<binding>.things`, `<binding>.items`, and `<binding>.sitemap` with the Jinja templates. Clearly mark unknown device-specific values as placeholders.
+7. Use `openhab-test-suite` to check at least the existence and reachability of expected Things and Items. Check Rules only if the example creates them. Commands to actuators require a separate, explicit confirmation.
 
-## Pull Requests
+## Pull requests
 
-Beschreibe openHAB-Version, getestete Binding-Version, erforderliche Hardware, manuelle Schritte und bekannte Grenzen. Niemals Tokens, Passwörter, private URLs oder Kundendaten committen. Änderungen an `generated/` gehören nicht in den Pull Request.
-
+Describe the openHAB version, tested binding version, required hardware, manual steps, and known limitations. Never commit tokens, passwords, private URLs, or customer data. Changes to `generated/` do not belong in the pull request.

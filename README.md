@@ -1,10 +1,10 @@
 # openhab-install-scripts-suite
 
-Eine offene Sammlung von Python-Beispielen, mit denen Techniker openHAB-Bindings einrichten, Konfiguration vorbereiten und das Ergebnis verständlich prüfen können. Jedes Binding hat einen eigenen Ordner. Das Repo ist als Lern- und Community-Projekt gedacht: Ein Binding-Beispiel darf Besonderheiten erklären, statt eine universelle automatische Einrichtung zu versprechen.
+A community collection of Python examples that help technicians set up openHAB bindings, prepare configuration, and verify the results. Each binding has its own directory. This is a learning and community project: a binding example can explain its specific requirements instead of promising universal, fully automated setup.
 
-## Loslegen
+## Getting started
 
-Voraussetzung: openHAB ist bereits installiert und eingerichtet. Die REST API muss erreichbar sein. Verwende entweder einen API-Token oder Basic Authentication (Basic Auth muss in openHAB ausdrücklich aktiviert sein).
+Prerequisite: openHAB is already installed and configured, and its REST API is reachable. Use either an API token or Basic Authentication (Basic Authentication must be explicitly enabled in openHAB).
 
 ```powershell
 py -m venv .venv
@@ -13,47 +13,46 @@ python -m pip install -e .
 Copy-Item .env.example .env
 ```
 
-Bearbeite `.env` und trage die vollständige Basis-URL ein, einschließlich Schema und gegebenenfalls Port oder Proxy-Pfad, zum Beispiel `https://openhab.example.net:8443`. Trage entweder `OPENHAB_TOKEN` oder beide `OPENHAB_USERNAME` und `OPENHAB_PASSWORD` ein. `.env` wird von Git ignoriert. Bei privatem HTTPS-Zertifikat kannst du `OPENHAB_VERIFY` auf einen CA-Bundle-Pfad setzen. Zertifikatsprüfung sollte aktiv bleiben.
+Edit `.env` and enter the complete base URL, including the scheme and, if needed, the port or proxy path, for example `https://openhab.example.net:8443`. Set either `OPENHAB_TOKEN` or both `OPENHAB_USERNAME` and `OPENHAB_PASSWORD`. Git ignores `.env`. For a private HTTPS certificate, set `OPENHAB_VERIFY` to a CA bundle path. Certificate verification should remain enabled.
 
 ```powershell
 oh-suite hue
 oh-suite sonos
 ```
 
-Die Skripte prüfen zunächst die Add-on-Liste, installieren bei Bedarf das Binding, starten einen Discovery-Scan, listen Inbox-Funde und vorhandene Channels auf und prüfen den verfügbaren Zustand. Beispiel-Dateien landen in `generated/<binding>/` mit den Binding-Namen `hue.things`, `hue.items`, `hue.sitemap` bzw. `sonos.*`. Bitte die dortigen Kommentare und Beispiel-UIDs/Channels anhand der eigenen Installation prüfen, bevor Dateien nach `conf/things`, `conf/items` und `conf/sitemaps` kopiert werden. Textdateien in diesen Ordnern werden von der REST API nicht automatisch als openHAB-Dateien installiert. `generated/` ist absichtlich lokal und wird nicht eingecheckt.
+The scripts check the add-on list, install the binding if needed, start a discovery scan, list Inbox discoveries and existing channels, and check the available state. Example files are written to `generated/<binding>/` using the binding names `hue.things`, `hue.items`, `hue.sitemap`, or `sonos.*`. Review the comments and example UIDs/channels against your own installation before copying files to `conf/things`, `conf/items`, and `conf/sitemaps`. The REST API does not automatically install text files placed in these directories as openHAB files. `generated/` is intentionally local and is not committed.
 
-Am Ende erscheint ein Prüfbericht auf der Konsole und als `setup-report.json`. Der Bericht unterscheidet fehlende Einträge von erreichbaren Things; ohne passende Hardware oder nach noch nicht bestätigter Discovery sind Fehler ein erwartbares und hilfreiches Ergebnis.
+At the end, a verification report is printed to the console and saved as `setup-report.json`. The report distinguishes missing entries from reachable Things. Failures are expected and useful when the required hardware is unavailable or discovery has not yet been confirmed.
 
-## Was die Beispiele zeigen
+## What the examples show
 
 ### Hue
 
-Die Hue Bridge wird über mDNS gefunden. Nach dem Hinzufügen muss die physische Taste auf der Bridge gedrückt werden; erst nach der Autorisierung legt das Binding Geräte in der Inbox ab. Das Skript wartet auf Inbox-Einträge und listet Channels von bereits hinzugefügten Hue Things. Verwende danach die echten `thingUID`s, Ressourcen-IDs und Channel-IDs aus deiner Installation. Das Beispiel führt keinen Schreibbefehl an eine Lampe aus.
+The Hue Bridge is discovered through mDNS. After adding it, press the physical button on the Bridge; the binding adds devices to the Inbox only after authorization. The script waits for Inbox entries and lists channels for Hue Things that have already been added. Then use the actual `thingUID`s, resource IDs, and channel IDs from your installation. The example does not send a command to a light.
 
 ### Sonos
 
-Das Skript zeigt Inbox-Funde und fragt vor dem Hinzufügen einzeln nach. Das Sonos Thing benötigt die UDN des Players. Channel-IDs hängen von Thing UID und Gerät ab. Das Beispiel listet die tatsächlich vorhandenen Channels und zeigt Player, Lautstärke und Mute als Items; es sendet keine Wiedergabebefehle.
+The script lists Inbox discoveries and asks before adding each one. A Sonos Thing requires the player's UDN. Channel IDs depend on the Thing UID and device. The example lists the channels actually present and shows the player, volume, and mute controls as Items; it does not send playback commands.
 
-## Aufbau
+## Project layout
 
 ```text
-bindings/<binding>/install.py   Einstiegspunkt und binding-spezifische Schritte
-src/openhab_install_scripts_suite/ gemeinsame Konfiguration, REST-Helfer und Prüfbericht
-templates/                      Jinja 3 Vorlagen für Things, Items und Sitemap
-docs/                           Contributor- und Erweiterungshinweise
+bindings/<binding>/install.py   Entry point and binding-specific steps
+src/openhab_install_scripts_suite/ Shared configuration, REST helpers, and verification report
+templates/                      Jinja 3 templates for Things, Items, and sitemap
+docs/                           Contribution and extension guides
 ```
 
-Die gemeinsamen Schritte sind: Binding-Status prüfen und nötigenfalls installieren; Discovery starten, soweit unterstützt; Inbox und Thing-Informationen anzeigen; Channels auslesen; Konfigurationsbeispiele erzeugen; abschließend Items/Things/optionale Rules über `openhab-test-suite` prüfen. Ein aktiver Schalt- oder Lautstärketest kann Geräte beeinflussen und gehört deshalb in ein binding-spezifisches, ausdrücklich aktiviertes Beispiel.
+The shared workflow checks the binding status and installs it if needed; starts discovery where supported; displays Inbox and Thing information; reads channels; generates configuration examples; and finally checks Items, Things, and optional Rules with `openhab-test-suite`. An active switch or volume test can affect devices, so it belongs in a binding-specific example that must be explicitly enabled.
 
-## Rules, Transformationen und Individualprojekte
+## Rules, transformations, and customer projects
 
-Binding-spezifische Transformationen und Rules DSL, openHAB Python (GraalPy) oder JavaScript (GraalJS) gehören in klar gekennzeichnete optionale Beispiele. Nicht jedes Binding braucht sie. Dieses Grundgerüst installiert solche Regeln noch nicht automatisch. Firmen können ihre Kundenanpassungen in einem separaten privaten Projekt ablegen und Vorlagen/Helfer aus dieser Suite übernehmen.
+Binding-specific transformations and Rules DSL, openHAB Python (GraalPy), or JavaScript (GraalJS) belong in clearly marked optional examples. Not every binding needs them. This starter project does not install these rules automatically. Companies can keep customer customizations in a separate private project and reuse templates and helpers from this suite.
 
-## Mitmachen
+## Contributing
 
-Bitte lies [docs/contributing.md](docs/contributing.md). Ein neuer Beitrag sollte die eigene Discovery-Grenze, manuelle Voraussetzungen, benötigte Konfiguration und prüfbare Erfolgskriterien nennen. Binding-Dokumentation ist die Quelle für konkrete Channel- und Konfigurationsangaben.
+Please read [docs/contributing.md](docs/contributing.md). A new contribution should state its discovery limitations, manual prerequisites, required configuration, and verifiable success criteria. The binding documentation is the source for specific channel and configuration details.
 
-## Lizenz
+## License
 
-MIT. Siehe [LICENSE](LICENSE).
-
+MIT. See [LICENSE](LICENSE).

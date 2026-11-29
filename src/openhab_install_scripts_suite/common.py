@@ -65,27 +65,27 @@ def binding_installed(addons: Addons, binding_id: str) -> bool:
 
 def ensure_binding(addons: Addons, binding_id: str) -> str:
     if binding_installed(addons, binding_id):
-        print(f"[OK] Binding '{binding_id}' ist bereits installiert; übersprungen.")
+        print(f"[OK] Binding '{binding_id}' is already installed; skipping.")
         return "already-installed"
     addons.installAddon(binding_id)
-    print(f"[OK] Installation von Binding '{binding_id}' wurde angefordert.")
+    print(f"[OK] Installation of binding '{binding_id}' requested.")
     return "install-requested"
 
 
 def discover(discovery: Discovery, inbox: Inbox, binding_id: str, wait_seconds: int = 20) -> list[dict[str, Any]]:
     bindings = discovery.getDiscoveryBindings()
     if binding_id not in (bindings or []):
-        print(f"[HINWEIS] '{binding_id}' meldet keinen Discovery-Scan-Endpunkt; Inbox wird geprüft.")
+        print(f"[NOTE] '{binding_id}' does not provide a discovery scan endpoint; checking the Inbox.")
     else:
         try:
             timeout = discovery.startBindingScan(binding_id)
             wait_seconds = max(wait_seconds, min(int(timeout or 0), 60))
-            print(f"[OK] Discovery-Scan für '{binding_id}' gestartet.")
+            print(f"[OK] Discovery scan for '{binding_id}' started.")
         except Exception as exc:
-            print(f"[HINWEIS] Scan nicht gestartet ({exc}); vorhandene Inbox-Ergebnisse werden geprüft.")
+            print(f"[NOTE] Scan did not start ({exc}); checking existing Inbox results.")
     time.sleep(wait_seconds)
     found = [x for x in (inbox.getDiscoveredThings() or []) if x.get("thingUID", "").startswith(binding_id + ":")]
-    print(f"[OK] {len(found)} passende Inbox-Einträge gefunden.")
+    print(f"[OK] Found {len(found)} matching Inbox entries.")
     return found
 
 
@@ -115,9 +115,9 @@ def inspect_configured_things(things_api: Things, uids: list[str]) -> list[dict[
             channels = (thing or {}).get("channels", [])
             print(f"  {uid}: {len(channels)} Channels")
             for channel in channels:
-                print(f"    - {channel.get('uid')} ({channel.get('channelTypeUID', 'unbekannt')})")
+            print(f"    - {channel.get('uid')} ({channel.get('channelTypeUID', 'unknown')})")
         except Exception as exc:
-            print(f"[FEHLER] Thing/Channels für {uid} nicht lesbar: {exc}")
+            print(f"[ERROR] Could not read Thing/channels for {uid}: {exc}")
     return records
 
 
@@ -133,19 +133,19 @@ def run_checks(client: OpenHABClient, thing_uids: list[str], item_names: list[st
     for name in item_names:
         try:
             ok = bool(item_tester.doesItemExist(name))
-            results.append({"type": "Item vorhanden", "name": name, "ok": ok})
+            results.append({"type": "Item exists", "name": name, "ok": ok})
         except Exception as exc:
-            results.append({"type": "Item vorhanden", "name": name, "ok": False, "detail": str(exc)})
+            results.append({"type": "Item exists", "name": name, "ok": False, "detail": str(exc)})
     for uid in rule_uids or []:
         try:
             rules = Rules(client).getRules()
             ok = any(rule.get("uid") == uid for rule in (rules or []))
-            results.append({"type": "Rule vorhanden", "name": uid, "ok": ok})
+            results.append({"type": "Rule exists", "name": uid, "ok": ok})
         except Exception as exc:
-            results.append({"type": "Rule vorhanden", "name": uid, "ok": False, "detail": str(exc)})
-    print("\nPrüfbericht")
+            results.append({"type": "Rule exists", "name": uid, "ok": False, "detail": str(exc)})
+    print("\nVerification report")
     for result in results:
-        print(f"[{ 'OK' if result['ok'] else 'FEHLER' }] {result['type']}: {result['name']}" + (f" — {result['detail']}" if result.get("detail") else ""))
+        print(f"[{ 'OK' if result['ok'] else 'ERROR' }] {result['type']}: {result['name']}" + (f" — {result['detail']}" if result.get("detail") else ""))
     return results
 
 
