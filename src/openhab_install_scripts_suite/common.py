@@ -115,7 +115,7 @@ def inspect_configured_things(things_api: Things, uids: list[str]) -> list[dict[
             channels = (thing or {}).get("channels", [])
             print(f"  {uid}: {len(channels)} Channels")
             for channel in channels:
-            print(f"    - {channel.get('uid')} ({channel.get('channelTypeUID', 'unknown')})")
+                print(f"    - {channel.get('uid')} ({channel.get('channelTypeUID', 'unknown')})")
         except Exception as exc:
             print(f"[ERROR] Could not read Thing/channels for {uid}: {exc}")
     return records

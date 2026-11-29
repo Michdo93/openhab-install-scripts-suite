@@ -18,9 +18,13 @@ Edit `.env` and enter the complete base URL, including the scheme and, if needed
 ```powershell
 oh-suite hue
 oh-suite sonos
+oh-suite astro
+oh-suite samsungtv
 ```
 
 The scripts check the add-on list, install the binding if needed, start a discovery scan, list Inbox discoveries and existing channels, and check the available state. Example files are written to `generated/<binding>/` using the binding names `hue.things`, `hue.items`, `hue.sitemap`, or `sonos.*`. Review the comments and example UIDs/channels against your own installation before copying files to `conf/things`, `conf/items`, and `conf/sitemaps`. The REST API does not automatically install text files placed in these directories as openHAB files. `generated/` is intentionally local and is not committed.
+
+The suite also includes generic setup examples for Amazon Echo Control, Astro, deCONZ, digitalSTROM, Doorbird, DWD Pollenflug, DWD Unwetter, Home Assistant, Homematic, Kodi, Miele Cloud, Neato, Netatmo, OpenWeatherMap, Samsung TV, Somfy TaHoma, Sony PlayStation, and Systeminfo. Tankerkönig is included for installations that still support its openHAB 5.1 binding. These examples install the add-on when needed, inspect discovery and configured Things, and create setup notes. They do not invent device configuration or channel IDs: follow the binding-specific notes and use the observed Thing channels before deploying Items. See [the binding example guide](docs/binding-examples.md).
 
 At the end, a verification report is printed to the console and saved as `setup-report.json`. The report distinguishes missing entries from reachable Things. Failures are expected and useful when the required hardware is unavailable or discovery has not yet been confirmed.
 

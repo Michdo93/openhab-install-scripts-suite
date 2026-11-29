@@ -5,6 +5,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
+from .binding_examples import BINDINGS
 from .common import Config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="OpenHAB binding setup examples")
-    parser.add_argument("binding", choices=("hue", "sonos"))
+    parser.add_argument("binding", choices=tuple(("hue", "sonos", *BINDINGS.keys())))
     args = parser.parse_args()
     config = Config.from_env()
     module_path = ROOT / "bindings" / args.binding / "install.py"

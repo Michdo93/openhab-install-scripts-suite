@@ -23,7 +23,7 @@ def run(client) -> None:
         if uid and input(f"  Add this Sonos device ({label})? [y/N] ").strip().lower() in {"y", "yes"}:
             inbox.approveDiscoveryResult(uid, label)
             found_uids.append(uid)
-            declarations.append(f"// {uid} — Sonos Thing mit UDN aus Inbox (vor Deployment kontrollieren).")
+            declarations.append(f"// {uid} — Sonos Thing with UDN from Inbox (review before deployment).")
     existing = things_api.getThings() or []
     sonos_things = [thing for thing in existing if thing.get("UID", thing.get("uid", "")).startswith("sonos:")]
     thing_uids = [t.get("UID", t.get("uid")) for t in sonos_things if t.get("UID", t.get("uid"))]
