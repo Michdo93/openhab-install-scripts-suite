@@ -1,0 +1,8 @@
+from openhab import Registry, rule
+from openhab.triggers import ItemStateChangeTrigger
+
+
+@rule(name={{ rule.name | q }}, triggers=[ItemStateChangeTrigger("{{ motion }}")])
+def motion_light(module, input):
+    motion = str(Registry.getItem("{{ motion }}").getState())
+    Registry.getItem("{{ light }}").sendCommand("ON" if motion == "ON" else "OFF")

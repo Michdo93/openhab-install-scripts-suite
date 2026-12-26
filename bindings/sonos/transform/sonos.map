@@ -1,0 +1,6 @@
+STOPPED=Stopped
+PLAYING=Playing
+PAUSED_PLAYBACK=Paused
+TRANSITIONING=Loading
+NULL=Unknown
+=Unknown

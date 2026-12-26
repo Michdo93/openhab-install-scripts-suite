@@ -1,0 +1,24 @@
+# Copy to answers.toml and use it with: oh-suite install <binding> --answers answers.toml
+# answers.toml may contain passwords. Git ignores it.
+
+[hue]
+# motion_light = "Hue_Stehlampe_Brightness"   # Item for the motion Rule
+# link_timeout = 60                           # seconds to press the link button
+
+[sonos]
+max_volume = 40                               # for the volume Rule
+
+[astro]
+dark_below = -6                               # degrees, for the "is it dark?" Rule
+
+[network]
+devices = {Router = "192.168.0.1", NAS = "192.168.0.20"}
+
+[homeassistant]
+host = "localhost"
+port = 1883
+username = ""
+password = ""
+
+[openweathermap]
+apikey = "your key"

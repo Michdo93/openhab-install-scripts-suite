@@ -1,0 +1,12 @@
+.env
+*.toml
+!pyproject.toml
+!answers.example.toml
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+generated/

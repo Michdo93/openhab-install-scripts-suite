@@ -1,0 +1,10 @@
+rule {{ rule.name | q }}
+when
+    Item {{ elevation }} changed or
+    System started
+then
+    if ({{ elevation }}.state instanceof Number) {
+        val elevation = ({{ elevation }}.state as Number).doubleValue
+        {{ dark }}.postUpdate(if (elevation < {{ limit }}) ON else OFF)
+    }
+end

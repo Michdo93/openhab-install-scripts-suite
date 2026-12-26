@@ -1,0 +1,13 @@
+rules.JSRule({
+  name: {{ rule.name | q }},
+  triggers: [
+    triggers.ItemStateChangeTrigger('{{ elevation }}'),
+    triggers.SystemStartlevelTrigger(100)
+  ],
+  execute: () => {
+    const elevation = items.getItem('{{ elevation }}').numericState;
+    if (elevation !== null) {
+      items.getItem('{{ dark }}').postUpdate(elevation < {{ limit }} ? 'ON' : 'OFF');
+    }
+  }
+});

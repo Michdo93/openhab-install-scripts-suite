@@ -1,0 +1,6 @@
+rule {{ rule.name | q }}
+when
+    Item {{ motion }} changed
+then
+    {{ light }}.sendCommand(if ({{ motion }}.state == ON) ON else OFF)
+end

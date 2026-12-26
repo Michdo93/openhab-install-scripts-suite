@@ -1,0 +1,8 @@
+rules.JSRule({
+  name: {{ rule.name | q }},
+  triggers: [triggers.ItemStateChangeTrigger('{{ motion }}')],
+  execute: () => {
+    const motion = items.getItem('{{ motion }}').state;
+    items.getItem('{{ light }}').sendCommand(motion === 'ON' ? 'ON' : 'OFF');
+  }
+});

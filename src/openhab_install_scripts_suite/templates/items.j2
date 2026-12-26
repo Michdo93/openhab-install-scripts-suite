@@ -1,0 +1,17 @@
+{% for item in items %}
+{% if item.type == "Group" and not loop.first %}
+
+{% endif %}
+{{ item.type }} {{ item.name }}
+{%- if item.label %} {{ item.label | q }}{% endif %}
+{%- if item.icon %} <{{ item.icon }}>{% endif %}
+{%- if item.groups %} ({{ item.groups | join(", ") }}){% endif %}
+{%- if item.tags %} [{{ item.tags | q }}]{% endif %}
+{%- if item.channel %}
+
+    { channel={{ item.channel | q }}
+{%- if item.profile %} [{% for key, value in item.profile.items() %}{{ key }}={{ value | q }}
+{%- if not loop.last %}, {% endif %}{% endfor %}]{% endif %} }
+{%- endif %}
+
+{% endfor %}

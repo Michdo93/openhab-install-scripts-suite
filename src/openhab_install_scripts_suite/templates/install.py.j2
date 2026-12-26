@@ -1,0 +1,36 @@
+"""{{ title }}"""
+
+from openhab_install_scripts_suite import BindingInstaller{{ ", Question, ThingSpec" if not discovery }}
+
+# Thing types known to openHAB:
+{% for t in types %}
+#   {{ t.uid }}{{ " (Bridge)" if t.bridge }}{{ ", needs " ~ t.needs | join(" or ") if t.needs }}
+{% for p in t.required %}
+#       {{ p.name }}: {{ p.label or p.name }}
+{% endfor %}
+{% endfor %}
+{% if more %}
+#   ... and {{ more }} more, see "oh-suite info {{ binding }}"
+{% endif %}
+
+
+class {{ class_name }}(BindingInstaller):
+    binding = {{ binding | q }}
+    title = {{ title | q }}
+    docs = {{ docs | q }}
+    tested = "untested"
+{% if discovery %}
+    # Channel IDs that deserve an Item. Remove the line to take all but "advanced".
+    channels = ()
+{% else %}
+{% set first = types[0] if types else None %}
+    questions = (
+{% for p in (first.required if first else []) %}
+        Question({{ p.name | q }}, {{ (p.label or p.name) | q }}{{ ", secret=True" if p.context == "password" }}),
+{% endfor %}
+    )
+
+    def manual_things(self):
+        yield ThingSpec("{{ first.uid if first else binding ~ ":type" }}:main", self.title,
+                        config=dict(self.answers))
+{% endif %}

@@ -1,0 +1,11 @@
+{% for thing in things %}
+{{ "Bridge" if thing.is_bridge else "Thing" }} {{ thing.uid }} {{ thing.label | q }}
+{%- if thing.bridge_uid %} ({{ thing.bridge_uid }}){% endif %}
+{%- if thing.location %} @ {{ thing.location | q }}{% endif %}
+{%- if thing.config %} [
+{% for key, value in thing.config.items() %}
+    {{ key }}={{ value | q }}{{ "," if not loop.last }}
+{% endfor %}
+]{% endif %}
+
+{% endfor %}

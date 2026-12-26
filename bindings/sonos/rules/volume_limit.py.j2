@@ -1,0 +1,10 @@
+from openhab import Registry, rule
+from openhab.triggers import ItemStateChangeTrigger
+
+
+@rule(name={{ rule.name | q }}, triggers=[ItemStateChangeTrigger("{{ volume }}")])
+def limit_{{ volume | lower }}(module, input):
+    item = Registry.getItem("{{ volume }}")
+    state = item.getState()
+    if hasattr(state, "intValue") and state.intValue() > {{ limit }}:
+        item.sendCommand({{ limit }})

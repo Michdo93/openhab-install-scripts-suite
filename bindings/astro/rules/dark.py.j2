@@ -1,0 +1,13 @@
+from openhab import Registry, rule
+from openhab.triggers import ItemStateChangeTrigger, SystemStartlevelTrigger
+
+
+@rule(
+    name={{ rule.name | q }},
+    triggers=[ItemStateChangeTrigger("{{ elevation }}"), SystemStartlevelTrigger(100)],
+)
+def is_it_dark(module, input):
+    state = Registry.getItem("{{ elevation }}").getState()
+    if hasattr(state, "doubleValue"):
+        dark = state.doubleValue() < {{ limit }}
+        Registry.getItem("{{ dark }}").postUpdate("ON" if dark else "OFF")

@@ -1,0 +1,10 @@
+rules.JSRule({
+  name: {{ rule.name | q }},
+  triggers: [triggers.ItemStateChangeTrigger('{{ volume }}')],
+  execute: () => {
+    const item = items.getItem('{{ volume }}');
+    if (item.numericState > {{ limit }}) {
+      item.sendCommand({{ limit }});
+    }
+  }
+});

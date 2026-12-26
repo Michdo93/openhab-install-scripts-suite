@@ -1,0 +1,10 @@
+rule {{ rule.name | q }}
+when
+    Item {{ volume }} changed
+then
+    if ({{ volume }}.state instanceof Number) {
+        if (({{ volume }}.state as Number).intValue > {{ limit }}) {
+            {{ volume }}.sendCommand({{ limit }})
+        }
+    }
+end

@@ -1,0 +1,15 @@
+sitemap {{ name }} label={{ label | q }} {
+{% for frame in frames %}
+    Frame label={{ frame.label | q }} {
+{% for widget in frame.widgets %}
+        {{ widget.type }} item={{ widget.item }}
+{%- for key, value in widget.options.items() %}
+{% if key == "mappings" %} mappings=[
+{%- for command, text in value %}{{ command | q }}={{ text | q }}{{ ", " if not loop.last }}{% endfor %}]
+{%- else %} {{ key }}={{ value }}{% endif %}
+{% endfor %}
+
+{% endfor %}
+    }
+{% endfor %}
+}
